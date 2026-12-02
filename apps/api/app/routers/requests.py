@@ -147,6 +147,8 @@ async def list_requests(
         .select(COLUMNS)
         .eq("building_id", str(resident.building_id))
         .order("created_at", desc=True)
+        # A total order, so rows with the same created_at keep their place between pages.
+        .order("id", desc=True)
     )
     if mine:
         query = query.eq("author_id", str(resident.id))

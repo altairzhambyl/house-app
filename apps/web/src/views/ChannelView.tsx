@@ -91,7 +91,7 @@ export function ChannelView({ resident }: { resident: Resident }) {
     if (!oldest) return
     setOlderState({ loading: true, error: null })
     try {
-      const page = await api.listMessages({ limit: PAGE_SIZE, before: oldest.created_at })
+      const page = await api.listMessages({ limit: PAGE_SIZE, before: oldest.created_at, before_id: oldest.id })
       scrollIntent.current = { preserveFrom: listRef.current?.scrollHeight ?? 0 }
       setMessages(current => merge(current, page))
       setHasOlder(page.length === PAGE_SIZE)
