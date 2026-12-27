@@ -8,20 +8,58 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-strong-hover: var(--accent-strong-hover);
   --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-bubble-own: var(--bubble-own);
+  --color-bubble-own-border: var(--bubble-own-border);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-success-line: var(--success-line);
+  --color-success-solid: var(--success-solid);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-line: var(--warning-line);
+  --color-warning-solid: var(--warning-solid);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-line: var(--danger-line);
+  --color-danger-solid: var(--danger-solid);
+  --color-info-soft: var(--info-soft);
+  --color-info-ink: var(--info-ink);
+  --color-info-line: var(--info-line);
+  --color-info-solid: var(--info-solid);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-neutral-ink: var(--neutral-ink);
+  --color-neutral-line: var(--neutral-line);
+  --color-neutral-solid: var(--neutral-solid);
   --color-border: var(--border);
   --color-ring: var(--ring);
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
   --font-sans: var(--font-outfit);
   --font-mono: var(--font-jetbrains);
+}
+
+@theme {
+  /* Courtyard Ledger motion + elevation scale (see .claude/skills/houseapp-design). */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --shadow-thumb: 0 1px 2px rgba(24, 36, 10, 0.16), 0 1px 1px rgba(24, 36, 10, 0.08);
+  --shadow-inset: inset 0 1px 2px rgba(24, 36, 10, 0.06);
+  --shadow-card: 0 1px 2px rgba(24, 36, 10, 0.04), 0 6px 16px -12px rgba(24, 36, 10, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --shadow-lift: 0 2px 4px rgba(24, 36, 10, 0.05), 0 16px 30px -18px rgba(24, 36, 10, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-panel: 0 2px 4px rgba(24, 36, 10, 0.05), 0 32px 64px -36px rgba(44, 74, 26, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 :root {
@@ -30,32 +68,203 @@
   --card: #FEFEF3;
   --card-foreground: #1E2A0E;
   --primary: #2C4A1A;
+  --primary-hover: #3A6022;
   --primary-foreground: #FEFEF3;
   --secondary: #EAE8C4;
   --secondary-foreground: #2C4A1A;
   --muted: #E2DFB8;
   --muted-foreground: #697050;
+  /* Decorative accent (bars, borders, highlights). */
   --accent: #A07C12;
+  /* Text and button backgrounds: #836208 keeps 5.5:1 contrast with white / cream. */
+  --accent-strong: #836208;
+  --accent-strong-hover: #6B4F06;
   --accent-foreground: #FEFEF3;
+  /* Light gold for marks on the green surfaces (focus ring, active nav bar). */
+  --highlight: #F2D57E;
+  /* Own messages in the building chat. */
+  --bubble-own: #E1EDDA;
+  --bubble-own-border: #D0E2C5;
+  /* Warm semantic status tones: ink on soft is 6.5–8:1, solid marks clear 3:1 on paper. */
+  --success-soft: #E4ECCF;
+  --success-ink: #2F4B1B;
+  --success-line: #B8C997;
+  --success-solid: #5E7C34;
+  --warning-soft: #F7ECC8;
+  --warning-ink: #6B4F06;
+  --warning-line: #D8B55B;
+  --warning-solid: #A97C12;
+  --danger-soft: #F8E1D5;
+  --danger-ink: #8A2C18;
+  --danger-line: #DFA78F;
+  --danger-solid: #B94A2E;
+  --info-soft: #DDE9EB;
+  --info-ink: #234F5A;
+  --info-line: #A5C3C9;
+  --info-solid: #3D7684;
+  --neutral-soft: #E8E6CE;
+  --neutral-ink: #4A5137;
+  --neutral-line: #C6C3A0;
+  --neutral-solid: #8C8A70;
   --border: #D6D3A8;
   --ring: #2C4A1A;
-  --radius: 6px;
+  /* Controls 8px · cards 12px (lg) · panels 16px (xl). */
+  --radius: 8px;
   --font-outfit: 'Outfit', system-ui, sans-serif;
   --font-jetbrains: 'JetBrains Mono', monospace;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: var(--font-outfit);
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  label:has(> input[type='file']) {
+    cursor: pointer;
+  }
+
+  /* One visible keyboard focus ring everywhere; dark surfaces (sidebar, login
+     panel) swap to a light gold so it stays above 3:1 against the green. */
+  :focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+
+  .dark-surface :focus-visible,
+  .dark-surface:focus-visible {
+    outline-color: var(--highlight);
+  }
+
+  ::selection {
+    background: var(--muted);
+    color: var(--foreground);
+  }
 }
 
-body {
-  font-family: var(--font-outfit);
-  background-color: var(--background);
-  color: var(--foreground);
-  -webkit-font-smoothing: antialiased;
+@layer components {
+  /* Green surfaces get a soft radial daylight bloom so they read as volumes, not fills. */
+  .sidebar-surface {
+    background-color: var(--primary);
+    background-image:
+      radial-gradient(120% 55% at 15% 0%, rgba(242, 213, 126, 0.14) 0%, transparent 55%),
+      linear-gradient(180deg, #30511C 0%, var(--primary) 45%, #243D14 100%);
+  }
+
+  .auth-panel {
+    background-color: var(--primary);
+    background-image:
+      radial-gradient(120% 80% at 0% 0%, rgba(242, 213, 126, 0.16) 0%, transparent 55%),
+      linear-gradient(165deg, #33571F 0%, var(--primary) 45%, #213A12 100%);
+  }
+
+  /* View change: one quiet reveal, never replayed on polling/refresh. */
+  .view-enter {
+    animation: view-enter 260ms var(--ease-out-expo) backwards;
+  }
+
+  /* Lists/cards: 40ms stagger capped at 200ms, backwards fill so hover transforms keep working. */
+  .stagger > * {
+    animation: reveal-up 280ms var(--ease-out-expo) backwards;
+  }
+  .stagger > :nth-child(2) { animation-delay: 40ms; }
+  .stagger > :nth-child(3) { animation-delay: 80ms; }
+  .stagger > :nth-child(4) { animation-delay: 120ms; }
+  .stagger > :nth-child(5) { animation-delay: 160ms; }
+  .stagger > :nth-child(n+6) { animation-delay: 200ms; }
+
+  .menu-in {
+    animation: menu-in 200ms var(--ease-out-expo) backwards;
+  }
+
+  .backdrop-in {
+    animation: fade-in 150ms ease-out backwards;
+  }
+
+  /* Chat bubbles enter from their side (origin-aware). */
+  .bubble-in {
+    animation: bubble-in 200ms var(--ease-out-expo) backwards;
+  }
+
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--muted) 65%, transparent);
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--card) 75%, transparent), transparent);
+    animation: shimmer 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+/* Voting bars: scaleX transition (not width) + entry from 0 via @starting-style.
+   The ratio comes in as --share (custom property) so the starting style still wins. */
+.bar {
+  transform: scaleX(var(--share, 0));
+  transform-origin: left center;
+  transition: transform 550ms var(--ease-out-expo);
+}
+@starting-style {
+  .bar {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes view-enter {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(5px) scale(0.97); }
+}
+
+@keyframes shimmer {
+  to { transform: translateX(100%); }
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

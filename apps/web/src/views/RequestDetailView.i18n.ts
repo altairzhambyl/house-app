@@ -2,7 +2,7 @@ import { defineMessages } from '../i18n'
 
 export const m = defineMessages({
   ru: {
-    back: '← К списку заявок',
+    back: 'К списку заявок',
     title: 'Заявка {code}',
     flat: 'Кв. {flat}',
     created: 'создана {date}',
@@ -19,7 +19,7 @@ export const m = defineMessages({
     managerOnly: 'Менять статус может только управляющий.',
   },
   kk: {
-    back: '← Өтінімдер тізіміне',
+    back: 'Өтінімдер тізіміне',
     title: '{code} өтінімі',
     flat: '{flat}-пәтер',
     created: 'құрылды: {date}',
@@ -36,7 +36,7 @@ export const m = defineMessages({
     managerOnly: 'Мәртебені тек басқарушы өзгерте алады.',
   },
   en: {
-    back: '← Back to requests',
+    back: 'Back to requests',
     title: 'Request {code}',
     flat: 'Flat {flat}',
     created: 'created {date}',

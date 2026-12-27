@@ -4,6 +4,7 @@ export const m = defineMessages({
   ru: {
     title: 'Заявки',
     sub: 'История и статус обращений',
+    tabsLabel: 'Фильтр заявок',
     tabMine: 'Мои заявки',
     tabAll: 'Все заявки дома',
     emptyMine: 'Вы ещё не подавали заявок',
@@ -15,6 +16,7 @@ export const m = defineMessages({
   kk: {
     title: 'Өтінімдер',
     sub: 'Өтінімдердің тарихы мен мәртебесі',
+    tabsLabel: 'Өтінімдер сүзгісі',
     tabMine: 'Менің өтінімдерім',
     tabAll: 'Үйдің барлық өтінімдері',
     emptyMine: 'Сіз әлі өтінім берген жоқсыз',
@@ -26,6 +28,7 @@ export const m = defineMessages({
   en: {
     title: 'Requests',
     sub: 'Track your requests and their status',
+    tabsLabel: 'Request filter',
     tabMine: 'My requests',
     tabAll: 'All requests in the building',
     emptyMine: 'You haven’t submitted any requests yet',

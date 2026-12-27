@@ -4,6 +4,7 @@ Clients poll GET every few seconds. Every query is filtered by the caller's buil
 """
 
 from typing import Annotated, Any
+from uuid import UUID
 
 from fastapi import APIRouter, Query, status
 from pydantic import AwareDatetime
@@ -37,11 +38,14 @@ async def list_messages(
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     # Must carry a timezone: a naive value would be read in the DB session's zone.
     before: AwareDatetime | None = None,
+    # Id of the message `before` came from. Breaks ties between messages sent in
+    # the same microsecond; without it such messages could be skipped.
+    before_id: UUID | None = None,
 ) -> list[MessageOut]:
     """Messages of the caller's building, newest first.
 
     Paged by cursor: for older messages pass the last message's `created_at`
-    as `before`, until fewer than `limit` return.
+    as `before` and its `id` as `before_id`, until fewer than `limit` return.
     """
     query = (
         supabase.table("messages")
@@ -50,7 +54,11 @@ async def list_messages(
         .order("created_at", desc=True)
         .order("id", desc=True)
     )
-    if before is not None:
+    if before is not None and before_id is not None:
+        # Rows strictly after the cursor in (created_at desc, id desc) order.
+        at = before.isoformat()
+        query = query.or_(f'created_at.lt."{at}",and(created_at.eq."{at}",id.lt.{before_id})')
+    elif before is not None:
         query = query.lt("created_at", before.isoformat())
     response = await query.limit(limit).execute()
     return [_to_out(row) for row in response.data]

@@ -1,5 +1,6 @@
+import { IconLogout } from '../components/icons'
 import { useState, type FormEvent } from 'react'
-import { ErrorNote } from '../components/ui'
+import { ErrorNote, Spinner, btnPrimaryCls } from '../components/ui'
 import { defineMessages, useT, type Vars } from '../i18n'
 import { api } from '../lib/api'
 import type { Resident } from '../types'
@@ -26,7 +27,7 @@ const m = defineMessages({
     alreadyLinked: 'Аккаунт уже привязан к квартире. Обновите страницу.',
     wait: 'Подождите…',
     submit: 'Привязать',
-    logout: '← Выйти',
+    logout: 'Выйти',
   },
   kk: {
     title: 'Пәтерге байланыстыру',
@@ -44,7 +45,7 @@ const m = defineMessages({
     alreadyLinked: 'Аккаунт пәтерге әлдеқашан байланыстырылған. Бетті жаңартыңыз.',
     wait: 'Күте тұрыңыз…',
     submit: 'Байланыстыру',
-    logout: '← Шығу',
+    logout: 'Шығу',
   },
   en: {
     title: 'Link your flat',
@@ -62,7 +63,7 @@ const m = defineMessages({
     alreadyLinked: 'This account is already linked to a flat. Refresh the page.',
     wait: 'Please wait…',
     submit: 'Link flat',
-    logout: '← Sign out',
+    logout: 'Sign out',
   },
 })
 
@@ -102,9 +103,14 @@ export function JoinView({ email, onJoined, onLogout }: {
 
   return (
     <AuthLayout>
-      <h2 className="text-[#1E2A0E] text-2xl font-bold mb-1">{t('title')}</h2>
-      <p className="text-[#697050] text-sm mb-8">
-        {t('sub')}{email ? ` · ${email}` : ''}
+      <h2 className="text-foreground text-2xl font-bold tracking-[-0.02em] text-balance mb-1">{t('title')}</h2>
+      <p className="text-muted-foreground text-sm mb-8 text-pretty">
+        {t('sub')}
+        {email && (
+          <span className="mt-1 block font-mono text-[11px] text-muted-foreground [overflow-wrap:anywhere]">
+            {email}
+          </span>
+        )}
       </p>
 
       <form onSubmit={submit} className="space-y-4">
@@ -132,19 +138,25 @@ export function JoinView({ email, onJoined, onLogout }: {
           />
         </div>
         {error && ('key' in error
-          ? <p className="text-red-600 text-xs" role="alert">{t(error.key, error.vars)}</p>
+          ? <p className="text-red-700 text-xs leading-relaxed break-words" role="alert">{t(error.key, error.vars)}</p>
           : <ErrorNote error={error.error} overrides={{ 404: t('codeNotFound'), 409: t('alreadyLinked') }} />)}
         <button
           type="submit"
           disabled={busy}
-          className="w-full bg-[#2C4A1A] hover:bg-[#3A6022] disabled:opacity-60 text-white font-semibold rounded-md py-2.5 text-sm transition-colors mt-2"
+          className={`${btnPrimaryCls} w-full mt-2`}
         >
-          {busy ? t('wait') : t('submit')}
+          {busy ? <><Spinner />{t('wait')}</> : t('submit')}
         </button>
       </form>
 
       <p className="text-center mt-6">
-        <button onClick={onLogout} className="text-[#697050] text-xs hover:text-[#1E2A0E] transition-colors">
+        <button
+          type="button"
+          onClick={onLogout}
+          disabled={busy}
+          className="inline-flex items-center justify-center gap-1.5 min-h-10 px-4 rounded-md text-muted-foreground text-xs font-medium transition-[color,scale] duration-150 ease-out-quart hover:text-foreground active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55"
+        >
+          <IconLogout width={14} height={14} />
           {t('logout')}
         </button>
       </p>

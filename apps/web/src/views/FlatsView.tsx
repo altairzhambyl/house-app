@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Card, ErrorNote, Loaded, SectionHeader } from '../components/ui'
+import { IconCheck, IconChevronDown, IconCopy, IconRotate } from '../components/icons'
+import { Card, ErrorNote, Loaded, SectionHeader, btnDangerCls, btnOutlineCls } from '../components/ui'
 import { useLocale, useT } from '../i18n'
 import { api } from '../lib/api'
 import { useApi } from '../lib/useApi'
@@ -17,8 +18,8 @@ export function FlatsView() {
       <SectionHeader title={t('title')} sub={t('sub')} />
       <Loaded state={state} onRetry={reload} isEmpty={d => d.length === 0} empty={t('empty')}>
         {flats => (
-          <Card>
-            <div className="grid grid-cols-[1fr_2fr_1fr_auto] gap-3 px-4 py-2 border-b border-[#D6D3A8] text-[10px] font-mono uppercase tracking-wider text-[#697050]">
+          <Card className="overflow-hidden">
+            <div className="hidden lg:grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_4.5rem_8.5rem] gap-3 px-4 md:px-5 py-2.5 bg-background/40 border-b border-border text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               <span>{t('colFlat')}</span><span>{t('colCode')}</span><span>{t('colResidents')}</span><span />
             </div>
             {flats.map((f, i) => (
@@ -68,25 +69,34 @@ function FlatRow({ flat, last, onChanged }: { flat: Flat; last: boolean; onChang
   }
 
   return (
-    <div className={`px-4 py-3 ${last ? '' : 'border-b border-[#F6F5DC]'}`}>
-      <div className="grid grid-cols-[1fr_2fr_1fr_auto] gap-3 items-center">
-        <span className="font-semibold text-[#2C4A1A]">{t('flat', { flat: flat.number })}</span>
+    <div className={`px-4 md:px-5 py-3 md:py-3.5 transition-colors duration-150 hover:bg-background/40 ${last ? '' : 'border-b border-background'}`}>
+      {/* Mobile: flat + action, then code, then resident count. sm+: one table row. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_4.5rem_8.5rem] lg:items-center">
+        <span className="col-start-1 row-start-1 font-semibold text-primary">{t('flat', { flat: flat.number })}</span>
         <button onClick={() => void copy()} title={t('copy')} aria-label={`${t('copy')}: ${flat.join_code}`}
-          className="font-mono text-sm tracking-widest text-[#1E2A0E] text-left hover:text-[#A07C12] transition-colors">
-          {flat.join_code} <span className="text-[10px] text-[#697050] tracking-normal">{copied ? t('copied') : '⧉'}</span>
+          className="group col-span-2 row-start-2 inline-flex items-center gap-1.5 font-mono text-sm tracking-widest text-foreground text-left hover:text-accent-strong transition-colors min-w-0 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+          <span className="break-all">{flat.join_code}</span>
+          <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground tracking-normal shrink-0 transition-transform duration-200 ease-out group-hover:scale-110">
+            {copied ? <><IconCheck width={13} height={13} />{t('copied')}</> : <IconCopy width={13} height={13} />}
+          </span>
         </button>
         <button onClick={() => setOpen(o => !o)} aria-expanded={open} title={t('showResidents')}
           aria-label={`${t('showResidents')}: ${flat.resident_count}`}
-          className="font-mono text-sm text-[#697050] text-left hover:text-[#A07C12] transition-colors">
-          {flat.resident_count} {open ? '▴' : '▾'}
+          className="col-start-1 row-start-3 inline-flex items-center gap-1 font-mono text-sm text-muted-foreground text-left hover:text-accent-strong transition-colors lg:col-start-3 lg:row-start-1">
+          {flat.resident_count} <IconChevronDown width={14} height={14} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
         <button onClick={() => void rotate()} disabled={busy}
-          className="text-xs border border-[#D6D3A8] hover:border-[#2C4A1A] disabled:opacity-60 text-[#2C4A1A] px-3 py-1 rounded font-medium transition-colors">
-          {busy ? '…' : t('newCode')}
+          className={`${btnOutlineCls} group col-start-2 row-start-1 lg:col-start-4 lg:row-start-1`}>
+          {busy ? '…' : (
+            <>
+              <IconRotate width={14} height={14} className="transition-transform duration-300 ease-out group-hover:rotate-90" />
+              {t('newCode')}
+            </>
+          )}
         </button>
       </div>
-      {error !== null && <div className="mt-1"><ErrorNote error={error} /></div>}
-      {copyFailed && <p className="mt-1 text-red-600 text-xs" role="alert">{t('copyFailed')}</p>}
+      {error !== null && <div className="mt-2"><ErrorNote error={error} /></div>}
+      {copyFailed && <p className="mt-2 text-red-700 text-xs" role="alert">{t('copyFailed')}</p>}
       {open && <FlatResidents flat={flat} onChanged={onChanged} />}
     </div>
   )
@@ -134,44 +144,44 @@ function FlatResidents({ flat, onChanged }: { flat: Flat; onChanged: (f: Flat) =
   }
 
   if (state.status === 'loading') {
-    return <p className="mt-2 text-xs font-mono text-[#697050]">{t('loading')}</p>
+    return <p className="mt-3 text-xs font-mono text-muted-foreground" role="status">{t('loading')}</p>
   }
   if (state.status === 'error') {
     return (
-      <div className="mt-2 flex items-center gap-3">
+      <div className="mt-3 flex items-center gap-3">
         <ErrorNote error={state.error} />
         <button onClick={() => { setState({ status: 'loading' }); void load() }}
-          className="text-xs text-[#2C4A1A] underline">{t('retry')}</button>
+          className="text-xs text-accent-strong underline shrink-0">{t('retry')}</button>
       </div>
     )
   }
   if (state.residents.length === 0) {
-    return <p className="mt-2 text-xs text-[#697050]">{t('noResidents')}</p>
+    return <p className="mt-3 text-xs text-muted-foreground">{t('noResidents')}</p>
   }
 
   return (
-    <div className="mt-2 border-t border-[#F6F5DC] pt-2">
-      <ul className="space-y-1">
+    <div className="mt-3 border-t border-background pt-3">
+      <ul className="space-y-2">
         {state.residents.map(r => (
-          <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span className="text-[#1E2A0E]">{r.full_name}</span>
-            <span className="text-[10px] font-mono text-[#697050]">{t('since', { date: formatDate(r.created_at) })}</span>
-            <span className="ml-auto flex items-center gap-2">
+          <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+            <span className="text-foreground break-words">{r.full_name}</span>
+            <span className="text-[10px] font-mono text-muted-foreground tabular-nums">{t('since', { date: formatDate(r.created_at) })}</span>
+            <span className="ml-auto flex flex-wrap items-center gap-2">
               {confirming === r.id ? (
                 <>
-                  <span className="text-xs text-[#697050]">{t('confirmRemove', { flat: flat.number })}</span>
+                  <span className="text-xs text-muted-foreground">{t('confirmRemove', { flat: flat.number })}</span>
                   <button onClick={() => void remove(r)} disabled={removing !== null}
-                    className="text-xs border border-red-300 hover:border-red-600 disabled:opacity-60 text-red-700 px-3 py-1 rounded font-medium transition-colors">
+                    className={btnDangerCls}>
                     {removing === r.id ? '…' : t('yesRemove')}
                   </button>
                   <button onClick={() => setConfirming(null)} disabled={removing !== null}
-                    className="text-xs border border-[#D6D3A8] hover:border-[#2C4A1A] disabled:opacity-60 text-[#2C4A1A] px-3 py-1 rounded font-medium transition-colors">
+                    className={btnOutlineCls}>
                     {t('cancel')}
                   </button>
                 </>
               ) : (
                 <button onClick={() => { setConfirming(r.id); setRemoveError(null) }} disabled={removing !== null}
-                  className="text-xs border border-[#D6D3A8] hover:border-[#2C4A1A] disabled:opacity-60 text-[#2C4A1A] px-3 py-1 rounded font-medium transition-colors">
+                  className={btnOutlineCls}>
                   {t('remove')}
                 </button>
               )}
@@ -179,7 +189,7 @@ function FlatResidents({ flat, onChanged }: { flat: Flat; onChanged: (f: Flat) =
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[10px] text-[#697050]">{t('removeNote')}</p>
+      <p className="mt-2 text-[10px] text-muted-foreground">{t('removeNote')}</p>
       {removeError !== null && <div className="mt-1"><ErrorNote error={removeError} /></div>}
     </div>
   )

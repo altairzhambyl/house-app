@@ -207,8 +207,8 @@ export const api = {
   createAnnouncement: (body: AnnouncementCreate): Promise<Announcement> =>
     call(AnnouncementSchema, 'POST', '/api/announcements', { json: body }),
 
-  // Newest first. `before` pages backwards through older messages.
-  listMessages: (opts: { limit: number; before?: string }): Promise<Message[]> =>
+  // Newest first. `before` + `before_id` (the oldest message held) page backwards.
+  listMessages: (opts: { limit: number; before?: string; before_id?: string }): Promise<Message[]> =>
     call(z.array(MessageSchema), 'GET', `/api/messages${query(opts)}`),
 
   postMessage: (body: string): Promise<Message> =>
@@ -219,9 +219,11 @@ export const api = {
 // cover the whole list, not just the first page.
 export async function listAllRequests(mine: boolean): Promise<ServiceRequest[]> {
   const all: ServiceRequest[] = []
+  const seen = new Set<string>()
   for (let offset = 0; ; offset += PAGE_LIMIT) {
     const page = await api.listRequests({ mine, limit: PAGE_LIMIT, offset })
-    all.push(...page)
+    // A request filed while paging shifts later pages by one; skip the repeat.
+    for (const r of page) if (!seen.has(r.id)) { seen.add(r.id); all.push(r) }
     if (page.length < PAGE_LIMIT) return all
   }
 }

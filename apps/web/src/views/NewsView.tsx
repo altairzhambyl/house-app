@@ -1,5 +1,5 @@
 import { useCallback, useState, type FormEvent } from 'react'
-import { Card, ErrorNote, Loaded, SectionHeader, inputCls, labelCls } from '../components/ui'
+import { Card, ErrorNote, Loaded, SectionHeader, btnPrimaryCls, inputCls, labelCls } from '../components/ui'
 import { useLocale, useT } from '../i18n'
 import { api } from '../lib/api'
 import { m } from './NewsView.i18n'
@@ -23,14 +23,14 @@ export function NewsView({ resident }: { resident: Resident }) {
       )}
       <Loaded state={state} onRetry={reload} isEmpty={d => d.length === 0} empty={t('empty')}>
         {items => (
-          <div className="space-y-3">
+          <div className="space-y-3 stagger">
             {items.map(n => (
-              <Card key={n.id} className="p-5">
+              <Card key={n.id} className="p-5 md:p-6">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xs text-[#697050] font-mono">{formatDateTime(n.created_at)}</span>
+                  <span className="text-xs text-muted-foreground font-mono tabular-nums">{formatDateTime(n.created_at)}</span>
                 </div>
-                <h3 className="font-semibold text-[#2C4A1A] mb-1 break-words">{n.title}</h3>
-                <p className="text-sm text-[#697050] leading-relaxed whitespace-pre-line break-words">{n.body}</p>
+                <h3 className="text-[17px] md:text-lg font-semibold tracking-tight text-primary mb-1.5 break-words text-balance">{n.title}</h3>
+                <p className="text-sm md:text-[15px] text-muted-foreground leading-relaxed whitespace-pre-line break-words">{n.body}</p>
               </Card>
             ))}
           </div>
@@ -69,8 +69,8 @@ function ComposeNews({ onPosted }: { onPosted: (a: Announcement) => void }) {
   }
 
   return (
-    <Card className="p-5 mb-5 max-w-lg">
-      <h3 className="font-semibold text-[#2C4A1A] mb-4">{t('composeTitle')}</h3>
+    <Card className="p-5 sm:p-6 mb-5 max-w-xl">
+      <h3 className="font-semibold text-primary mb-4">{t('composeTitle')}</h3>
       <form onSubmit={submit} className="space-y-3">
         <div>
           <label htmlFor="news-title" className={labelCls}>{t('titleLabel')}</label>
@@ -82,10 +82,10 @@ function ComposeNews({ onPosted }: { onPosted: (a: Announcement) => void }) {
           <textarea id="news-body" className={`${inputCls} resize-none h-24`} maxLength={MAX_BODY}
             value={body} onChange={e => setBody(e.target.value)} />
         </div>
-        {invalid !== null && <p className="text-red-600 text-xs" role="alert">{t(invalid)}</p>}
+        {invalid !== null && <p className="text-red-700 text-xs" role="alert">{t(invalid)}</p>}
         {error !== null && <ErrorNote error={error} />}
         <button type="submit" disabled={busy}
-          className="w-full bg-[#2C4A1A] hover:bg-[#3A6022] disabled:opacity-60 text-white text-sm font-semibold py-2 rounded transition-colors">
+          className={`${btnPrimaryCls} w-full`}>
           {busy ? t('publishing') : t('publish')}
         </button>
       </form>

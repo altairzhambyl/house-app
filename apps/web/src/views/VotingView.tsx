@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { IconCheck } from '../components/icons'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { Badge, Card, SectionHeader } from '../components/ui'
 import { useLocale, useLocalize, useT } from '../i18n'
 import type { Tone } from '../lib/format'
@@ -7,12 +8,13 @@ import { m } from './VotingView.i18n'
 
 const STATUS_TONE: Record<VoteStatus, Tone> = { open: 'green', closed: 'gray' }
 const CHOICES: readonly VoteChoice[] = ['yes', 'no', 'abstain']
-const BAR_COLOR: Record<VoteChoice, string> = { yes: 'bg-emerald-500', no: 'bg-red-400', abstain: 'bg-gray-300' }
+const BAR_COLOR: Record<VoteChoice, string> = { yes: 'bg-success-solid', no: 'bg-danger-solid', abstain: 'bg-neutral-solid' }
 const BUTTON_CLS: Record<VoteChoice, string> = {
-  yes: 'border-emerald-400 text-emerald-700 hover:bg-emerald-50',
-  no: 'border-red-400 text-red-700 hover:bg-red-50',
-  abstain: 'border-gray-300 text-gray-600 hover:bg-gray-50',
+  yes: 'border-success-line text-success-ink hover:bg-success-soft',
+  no: 'border-danger-line text-danger-ink hover:bg-danger-soft',
+  abstain: 'border-neutral-line text-neutral-ink hover:bg-neutral-soft',
 }
+const VOTE_BTN = 'px-3 py-1.5 rounded-md text-xs font-semibold border shadow-thumb transition-[background-color,border-color,scale] duration-150 active:scale-[0.97]'
 
 // voting
 export function VotingView() {
@@ -29,7 +31,7 @@ export function VotingView() {
   return (
     <div>
       <SectionHeader demo title={t('title')} sub={t('sub')} />
-      <div className="space-y-4">
+      <div className="stagger grid grid-cols-1 gap-4 xl:grid-cols-2">
         {votes.map(v => {
           const share = (n: number) => (v.total > 0 ? n / v.total : 0)
           return (
@@ -38,9 +40,9 @@ export function VotingView() {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <Badge label={t(`status_${v.status}`)} tone={STATUS_TONE[v.status]} />
-                    <span className="text-[11px] font-mono text-[#697050]">{t('deadline', { date: formatDate(v.deadline) })}</span>
+                    <span className="text-[11px] font-mono text-muted-foreground tabular-nums">{t('deadline', { date: formatDate(v.deadline) })}</span>
                   </div>
-                  <h3 className="font-semibold text-[#2C4A1A]">{L(v.title)}</h3>
+                  <h3 className="font-semibold text-primary break-words">{L(v.title)}</h3>
                 </div>
               </div>
 
@@ -50,11 +52,11 @@ export function VotingView() {
                   const n = v[key]
                   return (
                     <div key={key} className="flex items-center gap-3">
-                      <span className="text-xs text-[#697050] w-28">{t(`tally_${key}`)}</span>
-                      <div className="flex-1 bg-[#F6F5DC] rounded-full h-2" aria-hidden="true">
-                        <div className={`h-2 rounded-full ${BAR_COLOR[key]} transition-all`} style={{ width: `${Math.round(share(n) * 100)}%` }} />
+                      <span className="text-xs text-muted-foreground w-28 shrink-0">{t(`tally_${key}`)}</span>
+                      <div className="flex-1 bg-background rounded-full h-2 overflow-hidden" aria-hidden="true">
+                        <div className={`bar h-2 rounded-full ${BAR_COLOR[key]}`} style={{ '--share': share(n) } as CSSProperties} />
                       </div>
-                      <span className="text-xs font-mono text-[#697050] w-16 text-right">
+                      <span className="text-xs font-mono text-muted-foreground w-20 shrink-0 text-right tabular-nums whitespace-nowrap">
                         {t('barCount', { count: formatNumber(n), pct: percent.format(share(n)) })}
                       </span>
                     </div>
@@ -63,20 +65,20 @@ export function VotingView() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-mono text-[#697050]">
+                <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
                   {t('turnout', { voted: formatNumber(v.yes + v.no + v.abstain), total: formatNumber(v.total) })}
                 </span>
                 {v.status === 'open' && !v.voted && (
                   <div className="flex flex-wrap gap-2">
                     {CHOICES.map(c => (
                       <button key={c} onClick={() => vote(v.id, c)}
-                        className={`px-3 py-1.5 rounded text-xs font-semibold border transition-colors ${BUTTON_CLS[c]}`}
+                        className={`${VOTE_BTN} ${BUTTON_CLS[c]}`}
                       >{t(`choice_${c}`)}</button>
                     ))}
                   </div>
                 )}
                 {v.voted && v.myVote && (
-                  <span className="text-xs text-emerald-700 font-medium">{t(`youVoted_${v.myVote}`)}</span>
+                  <span className="inline-flex items-center gap-1 text-xs text-success-ink font-medium"><IconCheck width={14} height={14} className="shrink-0" />{t(`youVoted_${v.myVote}`)}</span>
                 )}
               </div>
             </Card>

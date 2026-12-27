@@ -1,5 +1,7 @@
+import { IconLogout } from './components/icons'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { MobileNav } from './components/MobileNav'
 import { Sidebar, visibleViews } from './components/Sidebar'
 import { ErrorBox, Loading } from './components/ui'
 import { defineMessages, useT } from './i18n'
@@ -24,9 +26,9 @@ import { RequestsView } from './views/RequestsView'
 import { VotingView } from './views/VotingView'
 
 const m = defineMessages({
-  ru: { logout: '← Выйти', notConfigured: 'Приложение не настроено' },
-  kk: { logout: '← Шығу', notConfigured: 'Қосымша бапталмаған' },
-  en: { logout: '← Sign out', notConfigured: 'The app is not configured' },
+  ru: { logout: 'Выйти', notConfigured: 'Приложение не настроено' },
+  kk: { logout: 'Шығу', notConfigured: 'Қосымша бапталмаған' },
+  en: { logout: 'Sign out', notConfigured: 'The app is not configured' },
 })
 
 type AuthState = { status: 'loading' } | { status: 'signed-out' } | { status: 'signed-in'; session: Session }
@@ -44,7 +46,7 @@ async function signOut(): Promise<void> {
 
 function FullScreen({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex items-center justify-center p-8" style={{background:'#F6F5DC'}}>
+    <div className="min-h-screen bg-background flex items-center justify-center p-4 sm:p-8">
       <div className="w-full max-w-md">{children}</div>
     </div>
   )
@@ -102,7 +104,7 @@ function SignedIn() {
       <FullScreen>
         <ErrorBox error={state.error} onRetry={reload} />
         <p className="text-center mt-4">
-          <button onClick={() => void signOut()} className="text-[#697050] text-xs hover:text-[#1E2A0E]">{t('logout')}</button>
+          <button onClick={() => void signOut()} className="inline-flex items-center gap-1.5 text-muted-foreground text-xs hover:text-foreground transition-colors"><IconLogout width={14} height={14} />{t('logout')}</button>
         </p>
       </FullScreen>
     )
@@ -164,7 +166,7 @@ function Shell({ resident }: { resident: Resident }) {
       case 'flats': return <FlatsView />
       case 'outages': return <OutagesView />
       case 'alerts': return <AlertsView />
-      case 'complaints': return <ComplaintsView />
+      case 'complaints': return <ComplaintsView resident={resident} />
       case 'voting': return <VotingView />
       case 'payments': return <PaymentsView />
       case 'owner': return <OwnerView />
@@ -172,11 +174,12 @@ function Shell({ resident }: { resident: Resident }) {
   }
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen" style={{background:'#F6F5DC'}}>
+    <div className="flex flex-col md:flex-row min-h-screen bg-background">
       <Sidebar current={current} onNav={nav} resident={resident} onLogout={() => void signOut()} />
-      <main className="flex-1 min-w-0 w-full p-4 md:p-6 overflow-auto max-w-5xl">
-        {render(current)}
+      <main className="flex-1 min-w-0 w-full max-w-5xl xl:max-w-6xl mx-auto px-4 pt-5 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 md:px-8 md:py-8">
+        <div key={current} className="view-enter">{render(current)}</div>
       </main>
+      <MobileNav current={current} onNav={nav} />
     </div>
   )
 }

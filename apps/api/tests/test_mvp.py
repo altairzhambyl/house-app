@@ -19,6 +19,7 @@ from tests.conftest import (
     DEMO_PASSWORD,
     FLAT_A_14B,
     FLAT_B_22C,
+    _admin_headers,
     sign_in,
 )
 
@@ -414,3 +415,37 @@ def test_channel_pages_with_before(client: TestClient, make_account) -> None:
         "/api/messages", headers=alice.headers, params={"before": "2026-01-01T00:00:00"}
     )
     assert naive.status_code == 422
+
+
+def test_channel_paging_keeps_messages_with_equal_timestamps(
+    client: TestClient, make_account, stack
+) -> None:
+    # ITP-25: three messages share one created_at. Paging two at a time must
+    # return all three, each once.
+    alice = make_account(BUILDING_A, FLAT_A_14B)
+    ids = [
+        client.post("/api/messages", headers=alice.headers, json={"body": f"tie{n}"}).json()["id"]
+        for n in range(3)
+    ]
+    tied_at = "2001-01-01T00:00:00+00:00"
+    httpx.patch(
+        f"{stack['API_URL']}/rest/v1/messages",
+        headers=_admin_headers(stack),
+        params={"id": f"in.({','.join(ids)})"},
+        json={"created_at": tied_at},
+        timeout=10,
+    ).raise_for_status()
+
+    first = client.get(
+        "/api/messages",
+        headers=alice.headers,
+        params={"limit": 2, "before": "2001-01-01T00:00:01+00:00"},
+    ).json()
+    assert len(first) == 2
+    rest = client.get(
+        "/api/messages",
+        headers=alice.headers,
+        params={"limit": 2, "before": first[-1]["created_at"], "before_id": first[-1]["id"]},
+    ).json()
+    seen = [m["id"] for m in first + rest if m["id"] in ids]
+    assert sorted(seen) == sorted(ids)
