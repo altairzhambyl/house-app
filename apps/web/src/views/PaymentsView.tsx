@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Badge, Card, SectionHeader } from '../components/ui'
+import { IconChevronDown } from '../components/icons'
+import { Badge, Card, SectionHeader, btnAccentCls } from '../components/ui'
 import { useLocale, useT } from '../i18n'
 import type { Tone } from '../lib/format'
 import { MOCK_PAYMENTS, MOCK_PAYMENT_SUMMARY, type PaymentItem, type PaymentStatus } from '../mock/data'
@@ -31,53 +32,66 @@ export function PaymentsView() {
       <SectionHeader demo title={t('title')} sub={t('sub', { flat: s.flat })} />
 
       {/* Summary bar */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
+      <div className="stagger grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
         {summary.map(c => (
-          <Card key={c.key} className={`p-4 ${c.urgent ? 'border-[#A07C12]' : ''}`}>
-            <div className={`text-xl font-bold ${c.urgent ? 'text-[#A07C12]' : 'text-[#2C4A1A]'}`}>{c.value}</div>
-            <div className="text-xs text-[#697050] mt-0.5">{c.label}</div>
-            <div className="text-[10px] font-mono text-[#697050] mt-0.5">{c.sub}</div>
+          <Card key={c.key} className={`p-4 sm:p-5 ${c.urgent ? 'border-warning-line! bg-warning-soft!' : ''}`}>
+            <div className={`text-xl md:text-2xl font-bold tabular-nums tracking-[-0.01em] ${c.urgent ? 'text-warning-ink' : 'text-primary'}`}>{c.value}</div>
+            <div className="text-xs text-muted-foreground mt-1">{c.label}</div>
+            <div className="text-[11px] font-mono text-muted-foreground mt-1.5">{c.sub}</div>
           </Card>
         ))}
       </div>
 
       <div className="space-y-2">
-        {MOCK_PAYMENTS.map(p => (
-          <Card key={p.id}>
-            <button
-              className="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-[#F8F7F4] transition-colors"
-              aria-expanded={expanded === p.id}
-              onClick={() => setExpanded(expanded === p.id ? null : p.id)}
-            >
-              <Badge label={t(`status_${p.status}`)} tone={STATUS_TONE[p.status]} />
-              <span className="flex-1 text-sm font-medium text-[#1E2A0E]">{month(p.month)}</span>
-              <span className="font-mono text-sm font-semibold text-[#2C4A1A]">{formatMoney(p.amount)}</span>
-              <time dateTime={p.date} className="text-[#697050] text-xs font-mono">{formatDate(p.date)}</time>
-              <span className="text-[#697050] text-xs ml-1" aria-hidden="true">{expanded === p.id ? '▲' : '▼'}</span>
-            </button>
-            {expanded === p.id && (
-              <div className="px-4 pb-4 border-t border-[#F6F5DC]">
-                <div className="pt-3 space-y-1.5">
-                  {ITEMS.map(k => (
-                    <div key={k} className="flex justify-between text-sm">
-                      <span className="text-[#697050]">{t(`item_${k}`)}</span>
-                      <span className="font-mono font-medium text-[#1E2A0E]">{formatMoney(p.breakdown[k])}</span>
+        {MOCK_PAYMENTS.map(p => {
+          const open = expanded === p.id
+          return (
+            <Card key={p.id} className={`overflow-hidden transition-[border-color,box-shadow] duration-200 ease-out-quart ${open ? 'border-primary/40 shadow-lift' : ''}`}>
+              <button
+                className="w-full px-4 sm:px-5 py-3 sm:py-3.5 flex items-center gap-2.5 sm:gap-3 text-left transition-colors duration-150 hover:bg-background/70 active:bg-background/80 focus-visible:outline-offset-[-2px]"
+                aria-expanded={open}
+                onClick={() => setExpanded(open ? null : p.id)}
+              >
+                <Badge label={t(`status_${p.status}`)} tone={STATUS_TONE[p.status]} />
+                <span className="flex-1 min-w-0">
+                  <span className="block text-sm font-medium text-foreground truncate">{month(p.month)}</span>
+                  <time dateTime={p.date} className="block text-[11px] md:text-xs text-muted-foreground font-mono tabular-nums mt-0.5">{formatDate(p.date)}</time>
+                </span>
+                <span className="font-mono text-sm font-semibold text-primary tabular-nums whitespace-nowrap">{formatMoney(p.amount)}</span>
+                <IconChevronDown width={16} height={16} aria-hidden="true"
+                  className={`shrink-0 text-muted-foreground transition-transform duration-200 ease-out ${open ? 'rotate-180' : ''}`} />
+              </button>
+              {/* Accordion via grid rows (animatable) instead of height; inert when closed. */}
+              <div
+                className={`grid transition-[grid-template-rows] duration-200 ease-out-quart ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                aria-hidden={!open}
+                inert={!open}
+              >
+                <div className="overflow-hidden">
+                  <div className="px-4 sm:px-5 pb-4 sm:pb-5 border-t border-background">
+                    <div className="pt-3 sm:pt-4 space-y-2">
+                      {ITEMS.map(k => (
+                        <div key={k} className="flex justify-between gap-3 text-sm">
+                          <span className="text-muted-foreground">{t(`item_${k}`)}</span>
+                          <span className="font-mono font-medium text-foreground tabular-nums whitespace-nowrap">{formatMoney(p.breakdown[k])}</span>
+                        </div>
+                      ))}
+                      <div className="flex justify-between gap-3 text-sm font-semibold pt-2 border-t border-background">
+                        <span>{t('total')}</span>
+                        <span className="font-mono tabular-nums">{formatMoney(p.amount)}</span>
+                      </div>
                     </div>
-                  ))}
-                  <div className="flex justify-between text-sm font-semibold pt-2 border-t border-[#F6F5DC]">
-                    <span>{t('total')}</span>
-                    <span className="font-mono">{formatMoney(p.amount)}</span>
+                    {p.status === 'due' && (
+                      <button className={`${btnAccentCls} w-full mt-4`}>
+                        {t('payOnline')}
+                      </button>
+                    )}
                   </div>
                 </div>
-                {p.status === 'due' && (
-                  <button className="mt-4 w-full bg-[#A07C12] hover:bg-[#836208] text-white font-semibold py-2.5 rounded text-sm transition-colors">
-                    {t('payOnline')}
-                  </button>
-                )}
               </div>
-            )}
-          </Card>
-        ))}
+            </Card>
+          )
+        })}
       </div>
     </div>
   )

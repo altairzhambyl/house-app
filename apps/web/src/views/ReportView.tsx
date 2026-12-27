@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { Card, ErrorNote, SectionHeader, inputCls, labelCls } from '../components/ui'
+import { IconCheck } from '../components/icons'
+import { Card, ErrorNote, SectionHeader, btnAccentCls, inputCls, labelCls, linkCls } from '../components/ui'
 import { api } from '../lib/api'
 import { CATEGORY_ORDER, requestCode } from '../lib/format'
 import { RequestCategorySchema, type RequestCategory, type ServiceRequest } from '../types'
@@ -100,31 +101,33 @@ export function ReportView({ onOpenRequest }: { onOpenRequest: (id: string) => v
   if (outcome) {
     const code = requestCode(outcome.request.number)
     return (
-      <div>
+      <div className="view-enter">
         <SectionHeader title={t('submittedTitle')} />
-        <Card className="p-8 text-center max-w-md mx-auto">
-          <div className="text-4xl mb-4">✓</div>
-          <h2 className="text-lg font-bold text-[#2C4A1A] mb-2">{t('registered', { code })}</h2>
+        <Card className="p-8 text-center max-w-lg mx-auto">
+          <div className="w-12 h-12 mx-auto mb-4 grid place-items-center rounded-full bg-secondary text-primary shadow-inset ring-1 ring-primary/10" aria-hidden="true">
+            <IconCheck width={24} height={24} />
+          </div>
+          <h2 className="text-lg font-bold text-primary mb-2 break-words">{t('registered', { code })}</h2>
           {outcome.kind === 'photo-failed' ? (
             <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-6 text-left">
               <div className="text-xs font-semibold text-amber-800 mb-1">{t('photoFailed')}</div>
               <ErrorNote error={outcome.error} overrides={{ 413: t('photoSize') }} />
               <button onClick={() => retryPhoto(outcome)} disabled={busy}
-                className="mt-2 text-xs bg-amber-200 hover:bg-amber-300 disabled:opacity-60 text-amber-900 px-3 py-1 rounded font-medium transition-colors">
+                className="mt-2 text-xs bg-amber-200 hover:bg-amber-300 disabled:opacity-60 text-amber-900 px-3 py-1.5 rounded-md font-medium transition-[background-color,scale] duration-150 active:scale-[0.97]">
                 {busy ? t('uploading') : t('retryPhoto')}
               </button>
             </div>
           ) : (
-            <p className="text-sm text-[#697050] mb-6">{t('doneText')}</p>
+            <p className="text-sm text-muted-foreground mb-6">{t('doneText')}</p>
           )}
-          <div className="flex gap-2 justify-center">
+          <div className="flex flex-wrap gap-2 justify-center">
             {/* Locked while a photo retry is in flight: its result would replace whatever screen came next. */}
             <button onClick={() => onOpenRequest(outcome.request.id)} disabled={busy}
-              className="border border-[#2C4A1A] text-[#2C4A1A] px-5 py-2 rounded text-sm font-medium hover:bg-[#F6F5DC] disabled:opacity-60 transition-colors">
+              className="border border-primary text-primary px-5 py-2.5 rounded-md text-sm font-medium shadow-thumb hover:bg-background disabled:opacity-60 transition-[background-color,color,border-color,scale] duration-150 active:scale-[0.97]">
               {t('openRequest')}
             </button>
             <button onClick={reset} disabled={busy}
-              className="bg-[#2C4A1A] text-white px-5 py-2 rounded text-sm font-medium hover:bg-[#3A6022] disabled:opacity-60 transition-colors">
+              className="bg-primary text-primary-foreground px-5 py-2.5 rounded-md text-sm font-semibold shadow-thumb hover:bg-primary-hover hover:shadow-card disabled:opacity-60 transition-[background-color,box-shadow,scale] duration-150 active:scale-[0.97]">
               {t('submitAnother')}
             </button>
           </div>
@@ -136,44 +139,46 @@ export function ReportView({ onOpenRequest }: { onOpenRequest: (id: string) => v
   return (
     <div>
       <SectionHeader title={t('title')} sub={t('sub')} />
-      <div className="max-w-lg">
-        <Card className="p-5">
-          <form onSubmit={submit} className="space-y-4">
-            <div>
-              <label htmlFor="category" className={labelCls}>{t('category')}</label>
-              <select
-                id="category"
-                className={inputCls}
-                value={category}
-                onChange={e => {
-                  const parsed = RequestCategorySchema.safeParse(e.target.value)
-                  setCategory(parsed.success ? parsed.data : '')
-                }}
-              >
-                <option value="">{t('chooseCategory')}</option>
-                {CATEGORY_ORDER.map(c => (
-                  <option key={c} value={c}>{categoryLabel(c)}</option>
-                ))}
-              </select>
-            </div>
+      <div className="max-w-2xl">
+        <Card className="p-5 sm:p-7">
+          <form onSubmit={submit} className="space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+              <div>
+                <label htmlFor="category" className={labelCls}>{t('category')}</label>
+                <select
+                  id="category"
+                  className={inputCls}
+                  value={category}
+                  onChange={e => {
+                    const parsed = RequestCategorySchema.safeParse(e.target.value)
+                    setCategory(parsed.success ? parsed.data : '')
+                  }}
+                >
+                  <option value="">{t('chooseCategory')}</option>
+                  {CATEGORY_ORDER.map(c => (
+                    <option key={c} value={c}>{categoryLabel(c)}</option>
+                  ))}
+                </select>
+              </div>
 
-            <div>
-              <label htmlFor="location" className={labelCls}>{t('location')}</label>
-              <input
-                id="location"
-                className={inputCls}
-                placeholder={t('locationPlaceholder')}
-                maxLength={MAX_LOCATION}
-                value={location}
-                onChange={e => setLocation(e.target.value)}
-              />
+              <div>
+                <label htmlFor="location" className={labelCls}>{t('location')}</label>
+                <input
+                  id="location"
+                  className={inputCls}
+                  placeholder={t('locationPlaceholder')}
+                  maxLength={MAX_LOCATION}
+                  value={location}
+                  onChange={e => setLocation(e.target.value)}
+                />
+              </div>
             </div>
 
             <div>
               <label htmlFor="description" className={labelCls}>{t('description')}</label>
               <textarea
                 id="description"
-                className={`${inputCls} resize-none h-24`}
+                className={`${inputCls} resize-none h-28`}
                 placeholder={t('descriptionPlaceholder')}
                 maxLength={MAX_DESCRIPTION}
                 value={description}
@@ -185,32 +190,34 @@ export function ReportView({ onOpenRequest }: { onOpenRequest: (id: string) => v
               <span className={labelCls}>{t('photoOptional')}</span>
               <label
                 className={`block border-2 border-dashed rounded-md p-6 text-center cursor-pointer transition-colors ${
-                  photo ? 'border-[#2C4A1A] bg-blue-50' : 'border-[#D6D3A8] hover:border-[#2C4A1A]'
+                  photo ? 'border-primary bg-secondary' : 'border-border hover:border-primary'
                 }`}
               >
                 <input type="file" accept={PHOTO_TYPES.join(',')} className="sr-only" onChange={pickPhoto} />
                 {photo
-                  ? <span className="text-sm text-[#2C4A1A] font-medium break-all">{t('photoAttached', { name: photo.name })}</span>
-                  : <span className="text-sm text-[#697050]">{t('attachPhoto')}</span>
+                  ? <span className="inline-flex items-center gap-1.5 text-sm text-primary font-medium break-all"><IconCheck width={16} height={16} className="shrink-0" />{t('photoAttached', { name: photo.name })}</span>
+                  : <span className="text-sm text-muted-foreground">{t('attachPhoto')}</span>
                 }
               </label>
               {photo && (
-                <button type="button" onClick={() => setPhoto(null)} className="mt-1 text-xs text-[#A07C12] hover:underline">
+                <button type="button" onClick={() => setPhoto(null)} className={`mt-2 text-xs ${linkCls}`}>
                   {t('removePhoto')}
                 </button>
               )}
             </div>
 
-            {invalid !== null && <p className="text-red-600 text-xs" role="alert">{t(invalid)}</p>}
+            {invalid !== null && <p className="text-red-700 text-xs" role="alert">{t(invalid)}</p>}
             {invalid === null && error !== null && <ErrorNote error={error} />}
 
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full bg-[#A07C12] hover:bg-[#836208] disabled:opacity-60 text-white font-semibold rounded py-2.5 text-sm transition-colors"
-            >
-              {busy ? t('sending') : t('send')}
-            </button>
+            <div className="flex pt-1">
+              <button
+                type="submit"
+                disabled={busy}
+                className={`${btnAccentCls} w-full sm:w-auto sm:ml-auto sm:px-8`}
+              >
+                {busy ? t('sending') : t('send')}
+              </button>
+            </div>
           </form>
         </Card>
       </div>

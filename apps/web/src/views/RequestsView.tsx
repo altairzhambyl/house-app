@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { RequestRow } from '../components/RequestRow'
-import { Empty, ErrorBox, ErrorNote, Loading, SectionHeader } from '../components/ui'
+import { Empty, ErrorBox, ErrorNote, Loading, SectionHeader, Segmented } from '../components/ui'
 import { api } from '../lib/api'
 import type { Resident, ServiceRequest } from '../types'
 import { useT } from '../i18n'
@@ -72,14 +72,13 @@ export function RequestsView({ resident, onOpenRequest, changed }: {
     <div>
       <SectionHeader title={t('title')} sub={t('sub')} />
       {tabs.length > 1 && (
-        <div className="flex gap-1 mb-5 bg-white border border-[#D6D3A8] rounded-md p-1 w-fit">
-          {tabs.map(id => (
-            <button key={id}
-              onClick={() => setTab(id)}
-              className={`px-4 py-1.5 rounded text-sm font-medium transition-colors ${tab === id ? 'bg-[#2C4A1A] text-white' : 'text-[#697050] hover:text-[#1E2A0E]'}`}
-            >{id === 'mine' ? t('tabMine') : t('tabAll')}</button>
-          ))}
-        </div>
+        <Segmented
+          className="mb-5"
+          label={t('tabsLabel')}
+          value={tab}
+          onChange={setTab}
+          items={tabs.map(id => ({ id, label: id === 'mine' ? t('tabMine') : t('tabAll') }))}
+        />
       )}
 
       {firstLoad && state.loading && <Loading />}
@@ -96,7 +95,7 @@ export function RequestsView({ resident, onOpenRequest, changed }: {
             <button
               onClick={() => loadPage(tab, state.items.length)}
               disabled={state.loading}
-              className="w-full border border-[#D6D3A8] bg-white hover:border-[#2C4A1A] disabled:opacity-60 rounded-md py-2 text-sm text-[#2C4A1A] font-medium transition-colors"
+              className="w-full border border-border bg-card hover:border-primary disabled:opacity-60 rounded-md py-2.5 text-sm text-primary font-medium transition-colors"
             >
               {state.loading ? t('loading') : state.error !== null ? t('retry') : t('loadMore')}
             </button>

@@ -1,10 +1,12 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { Segmented, btnPrimaryCls, inputCls, labelCls, Spinner } from '../components/ui'
 import { LanguageSwitcher, defineMessages, useT, type Vars } from '../i18n'
 import { getSupabase } from '../lib/supabase'
 
-export const fieldCls =
-  'w-full bg-white border border-[#D6D3A8] text-[#1E2A0E] placeholder-[#B0AD88] rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#2C4A1A]'
-export const fieldLabelCls = 'text-[#697050] text-xs font-mono uppercase tracking-wider block mb-1.5'
+// Auth fields keep their own names (JoinView re-exports them) but share the
+// app-wide input styling so login, join and in-app forms match.
+export const fieldCls = inputCls
+export const fieldLabelCls = labelCls
 
 const MIN_PASSWORD = 6 // GoTrue's default minimum
 
@@ -63,7 +65,8 @@ const m = defineMessages({
     signIn: 'Войти',
     createAccount: 'Создать аккаунт',
     noCode: 'Нет кода квартиры? Обратитесь к управляющему комплекса.',
-    demo: 'Демо: {accounts} · пароль {password}',
+    demo: 'Демо-доступ',
+    demoPassword: 'Пароль: {password}',
     details: 'Подробности',
   },
   kk: {
@@ -94,7 +97,8 @@ const m = defineMessages({
     signIn: 'Кіру',
     createAccount: 'Аккаунт жасау',
     noCode: 'Пәтер коды жоқ па? Кешен басқарушысына хабарласыңыз.',
-    demo: 'Демо: {accounts} · құпия сөз {password}',
+    demo: 'Демо-кіру',
+    demoPassword: 'Құпия сөз: {password}',
     details: 'Толығырақ',
   },
   en: {
@@ -125,7 +129,8 @@ const m = defineMessages({
     signIn: 'Sign in',
     createAccount: 'Create account',
     noCode: 'No flat code? Ask your building manager.',
-    demo: 'Demo: {accounts} · password {password}',
+    demo: 'Demo access',
+    demoPassword: 'Password: {password}',
     details: 'Details',
   },
 })
@@ -160,31 +165,35 @@ function authError(err: { name?: string; message: string; code?: string }): Form
 export function AuthLayout({ children }: { children: ReactNode }) {
   const t = useT(layoutMessages)
   return (
-    <div className="min-h-screen bg-[#2C4A1A] flex">
+    <div className="min-h-screen auth-panel flex">
       {/* Left panel */}
-      <div className="hidden lg:flex flex-col justify-between w-[420px] p-12 border-r border-white/10">
-        <div>
-          <div className="text-white/60 text-xs font-mono tracking-widest uppercase mb-12">{t('appName')}</div>
-          <h1 className="text-white text-5xl font-bold leading-tight mb-4">
+      <div className="dark-surface relative overflow-hidden hidden lg:flex flex-col justify-between w-[440px] xl:w-[480px] shrink-0 p-12 xl:p-14 border-r border-white/10">
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 w-96 h-96 rounded-full border border-white/10" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -right-8 w-64 h-64 rounded-full border border-white/10" />
+        <div className="relative">
+          <div className="text-white/70 text-xs font-mono tracking-widest uppercase mb-12">{t('appName')}</div>
+          <h1 className="text-white text-5xl xl:text-[56px] font-bold leading-[1.06] tracking-[-0.03em] mb-5 text-balance">
             {t('heroLine1')}<br />{t('heroLine2')}
           </h1>
-          <p className="text-white/60 text-base leading-relaxed">
+          <p className="text-white/80 text-base leading-relaxed max-w-[30ch] text-pretty">
             {t('heroText')}
           </p>
         </div>
-        <div className="text-white/30 text-xs font-mono">
+        <div className="relative text-white/70 text-xs font-mono">
           {t('place')}
         </div>
       </div>
 
       {/* Right panel */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-[#F6F5DC]">
-        <div className="w-full max-w-sm">
-          <div className="flex items-center justify-between gap-3 mb-8">
-            <div className="text-[#697050] text-xs font-mono tracking-widest uppercase lg:invisible">{t('appName')}</div>
-            <LanguageSwitcher />
+      <div className="min-w-0 flex-1 flex items-center justify-center p-5 sm:p-8 lg:p-10 xl:p-12 bg-background">
+        <div className="view-enter w-full max-w-[400px] min-w-0">
+          <div className="flex items-center justify-between gap-3 mb-6 sm:mb-8">
+            <div className="min-w-0 truncate text-muted-foreground text-xs font-mono tracking-widest uppercase lg:invisible">{t('appName')}</div>
+            <LanguageSwitcher className="shrink-0" />
           </div>
-          {children}
+          <div className="sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-7 sm:shadow-panel">
+            {children}
+          </div>
         </div>
       </div>
     </div>
@@ -237,20 +246,22 @@ export function LoginView() {
 
   return (
     <AuthLayout>
-      <h2 className="text-[#1E2A0E] text-2xl font-bold mb-1">{mode === 'signin' ? t('signinTitle') : t('signupTitle')}</h2>
-      <p className="text-[#697050] text-sm mb-6">
+      <h2 className="text-foreground text-2xl font-bold tracking-[-0.02em] text-balance mb-1">{mode === 'signin' ? t('signinTitle') : t('signupTitle')}</h2>
+      <p className="text-muted-foreground text-sm mb-6 text-pretty">
         {mode === 'signin' ? t('signinSub') : t('signupSub')}
       </p>
 
-      <div role="group" aria-label={t('tabsLabel')} className="flex gap-1 mb-6 bg-white border border-[#D6D3A8] rounded-md p-1">
-        {(['signin', 'signup'] as const).map(tab => (
-          <button key={tab} type="button"
-            aria-pressed={mode === tab}
-            onClick={() => switchMode(tab)}
-            className={`flex-1 px-4 py-1.5 rounded text-sm font-medium transition-colors ${mode === tab ? 'bg-[#2C4A1A] text-white' : 'text-[#697050] hover:text-[#1E2A0E]'}`}
-          >{tab === 'signin' ? t('tabSignin') : t('tabSignup')}</button>
-        ))}
-      </div>
+      <Segmented
+        className="mb-6"
+        stretch
+        label={t('tabsLabel')}
+        value={mode}
+        onChange={switchMode}
+        items={[
+          { id: 'signin', label: t('tabSignin') },
+          { id: 'signup', label: t('tabSignup') },
+        ]}
+      />
 
       <form onSubmit={submit} className="space-y-4">
         <div>
@@ -278,32 +289,44 @@ export function LoginView() {
           />
         </div>
         {error && (
-          <p className="text-red-600 text-xs" role="alert">
+          <div className="rounded-md border border-red-200 bg-red-50/80 px-3 py-2 text-red-800 text-xs leading-relaxed break-words" role="alert">
             {t(error.key, error.vars)}
             {error.detail && (
-              <span className="block font-mono text-[10px] opacity-75 mt-0.5 break-words">
+              <span className="block font-mono text-[10px] text-red-700/80 mt-0.5 break-words">
                 {t('details')}: <span lang="en">{error.detail}</span>
               </span>
             )}
+          </div>
+        )}
+        {notice && (
+          <p className="rounded-md border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-emerald-800 text-xs leading-relaxed break-words" role="status">
+            {t(notice)}
           </p>
         )}
-        {notice && <p className="text-emerald-700 text-xs" role="status">{t(notice)}</p>}
         <button
           type="submit"
           disabled={busy}
-          className="w-full bg-[#2C4A1A] hover:bg-[#3A6022] disabled:opacity-60 text-white font-semibold rounded-md py-2.5 text-sm transition-colors mt-2"
+          className={`${btnPrimaryCls} w-full mt-2`}
         >
-          {busy ? t('wait') : mode === 'signin' ? t('signIn') : t('createAccount')}
+          {busy ? <><Spinner />{t('wait')}</> : mode === 'signin' ? t('signIn') : t('createAccount')}
         </button>
       </form>
 
-      <p className="text-[#697050] text-xs text-center mt-6">
+      <p className="text-muted-foreground text-xs text-center text-pretty mt-6">
         {t('noCode')}
       </p>
       {import.meta.env.DEV && (
-        <p className="text-[#697050] text-[11px] font-mono text-center mt-3">
-          {t('demo', { accounts: 'resident@demo.test / manager@demo.test', password: 'demo-password' })}
-        </p>
+        <div className="mt-4 rounded-md border border-border bg-background/70 px-2.5 py-2.5 text-center font-mono text-[11px] leading-relaxed text-muted-foreground shadow-inset">
+          <div className="text-[10px] uppercase tracking-widest">{t('demo')}</div>
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 text-foreground">
+            <span className="whitespace-nowrap">resident@demo.test</span>
+            <span aria-hidden="true" className="text-muted-foreground">/</span>
+            <span className="whitespace-nowrap">manager@demo.test</span>
+          </div>
+          <div className="mt-0.5 text-foreground">
+            {t('demoPassword', { password: 'demo-password' })}
+          </div>
+        </div>
       )}
     </AuthLayout>
   )

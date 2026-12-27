@@ -1,4 +1,5 @@
-import { Badge, Card, SectionHeader } from '../components/ui'
+import { IconAlert } from '../components/icons'
+import { Badge, Card, SectionHeader, btnDangerCls } from '../components/ui'
 import { useLocale, useLocalize, useT } from '../i18n'
 import { MOCK_RENTED_FLATS } from '../mock/data'
 import { m } from './OwnerView.i18n'
@@ -11,35 +12,35 @@ export function OwnerView() {
   return (
     <div>
       <SectionHeader demo title={t('title')} sub={t('sub')} />
-      <div className="space-y-4">
+      <div className="stagger grid grid-cols-1 gap-4 lg:grid-cols-2">
         {MOCK_RENTED_FLATS.map(f => (
-          <Card key={f.flat} className={`p-5 ${!f.paid ? 'border-red-200' : ''}`}>
+          <Card key={f.flat} className={`p-5 ${!f.paid ? 'border-danger-line!' : ''}`}>
             <div className="flex items-start justify-between mb-3">
               <div>
-                <div className="text-lg font-bold text-[#2C4A1A]">{t('flat', { flat: f.flat })}</div>
-                <div className="text-sm text-[#697050]">{t('tenant', { name: L(f.tenant) })}</div>
-                <div className="text-xs font-mono text-[#697050] mt-0.5">{t('since', { month: formatMonth(f.since) })}</div>
+                <div className="text-lg font-bold text-primary">{t('flat', { flat: f.flat })}</div>
+                <div className="text-sm text-muted-foreground">{t('tenant', { name: L(f.tenant) })}</div>
+                <div className="text-xs font-mono text-muted-foreground mt-1">{t('since', { month: formatMonth(f.since) })}</div>
               </div>
               <Badge label={f.paid ? t('paid') : t('due')} tone={f.paid ? 'green' : 'red'} />
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-[#F6F5DC]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-background">
               <div>
-                <div className="text-xs text-[#697050] mb-0.5">{t('nextPayment')}</div>
-                <div className="text-sm font-semibold text-[#1E2A0E] font-mono">{formatMonth(f.nextDue)}</div>
+                <div className="text-xs text-muted-foreground mb-1">{t('nextPayment')}</div>
+                <div className="text-sm font-semibold text-foreground font-mono">{formatMonth(f.nextDue)}</div>
               </div>
               <div>
-                <div className="text-xs text-[#697050] mb-0.5">{t('activeRequests')}</div>
-                <div className={`text-sm font-semibold font-mono ${f.requests > 0 ? 'text-[#A07C12]' : 'text-[#1E2A0E]'}`}>{formatNumber(f.requests)}</div>
+                <div className="text-xs text-muted-foreground mb-1">{t('activeRequests')}</div>
+                <div className={`text-sm font-semibold font-mono tabular-nums ${f.requests > 0 ? 'text-accent-strong' : 'text-foreground'}`}>{formatNumber(f.requests)}</div>
               </div>
-              <div>
-                <div className="text-xs text-[#697050] mb-0.5">{t('status')}</div>
-                <div className="text-sm font-semibold text-emerald-700 break-words">{f.paid ? t('noDebt') : t('overdue')}</div>
+              <div className="col-span-2 sm:col-span-1">
+                <div className="text-xs text-muted-foreground mb-1">{t('status')}</div>
+                <div className={`text-sm font-semibold break-words ${f.paid ? 'text-success-ink' : 'text-danger-ink'}`}>{f.paid ? t('noDebt') : <span className="inline-flex items-center gap-1.5"><IconAlert width={15} height={15} className="shrink-0" />{t('overdue')}</span>}</div>
               </div>
             </div>
             {!f.paid && (
-              <div className="mt-3 pt-3 border-t border-red-100">
-                <p className="text-xs text-red-700 mb-2">{t('paymentMissing', { month: formatMonth(f.nextDue) })}</p>
-                <button className="text-xs bg-red-100 hover:bg-red-200 text-red-800 px-3 py-1.5 rounded font-medium transition-colors">
+              <div className="mt-3 pt-3 border-t border-danger-line">
+                <p className="text-xs text-danger-ink mb-2">{t('paymentMissing', { month: formatMonth(f.nextDue) })}</p>
+                <button className={btnDangerCls}>
                   {t('sendReminder')}
                 </button>
               </div>
